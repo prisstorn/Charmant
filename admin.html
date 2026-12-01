@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <main>
 <h1>Charmant · Painel</h1>
-<p class="sub">Adicione ou remova produtos e baixe o site pronto para o Netlify.</p>
+<p class="sub">Gerencie produtos, cadastre peças na página Personalizados e baixe o site pronto para o Netlify.</p>
 
 <section id="s1">
 <h2>1. Conectar ao site</h2>
@@ -159,6 +159,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div style="margin-top:14px"><button id="addBtn">Adicionar produto</button></div>
 </section>
 
+<section id="secPersonalizados">
+<h2>Adicionar produto personalizado</h2>
+<p class="hint">Este cadastro é separado dos produtos comuns. Preencha os valores próprios do personalizado e escolha se o cliente poderá informar nome, frase ou outra preferência. Essa informação é opcional e será enviada junto ao pedido pelo WhatsApp.</p>
+<label for="pnome">Nome do personalizado</label><input id="pnome" placeholder="Ex.: Pulseira com nome em aço inox">
+<label for="pdesc">Descrição curta</label><input id="pdesc" placeholder="Ex.: Personalizada em dourado ou prata">
+<label for="pdet">Detalhes e prazo (opcional)</label><textarea id="pdet" placeholder="Descreva material, prazo de produção e informações importantes"></textarea>
+<div class="row2"><div><label for="pcor">Cor</label><select id="pcor"></select></div><div><label for="plinha">Categoria / linha</label><select id="plinha"></select></div></div>
+<label for="ptipo">Tipo de peça</label><select id="ptipo"></select>
+<div class="row2"><div><label for="pprecoAprox">Valor aproximado / a partir de (R$)</label><input id="pprecoAprox" inputmode="decimal" placeholder="70"></div><div><label for="pprecoOriginal">Valor original (R$)</label><input id="pprecoOriginal" inputmode="decimal" placeholder="90"></div></div>
+<div class="row2"><div><label for="pprecoPromo">Valor promocional (R$)</label><input id="pprecoPromo" inputmode="decimal" placeholder="75"></div><div><label class="ck"><input type="checkbox" id="porcamento"> Cliente solicita orçamento pelo WhatsApp</label></div></div>
+<label class="ck"><input type="checkbox" id="ppermitePersonalizacao"> Permitir que o cliente informe como deseja personalizar (opcional)</label>
+<label for="protuloPersonalizacao">Pergunta que aparecerá ao cliente</label><input id="protuloPersonalizacao" placeholder="Ex.: Qual nome deseja gravar?">
+<label for="pplaceholderPersonalizacao">Texto de exemplo dentro do campo</label><input id="pplaceholderPersonalizacao" placeholder="Ex.: Digite o nome ou frase desejada">
+<label for="pfotos">Fotos do personalizado</label><input type="file" id="pfotos" accept="image/*" multiple>
+<div class="prev" id="pprev"></div>
+<label for="plinks">Ou links das fotos (um por linha)</label><textarea id="plinks" placeholder="https://..."></textarea>
+<label class="ck"><input type="checkbox" id="pdisponivel" checked> Produto disponível para encomenda</label>
+<div style="margin-top:14px"><button id="pAddBtn">Adicionar personalizado</button></div>
+<p class="hint" id="pstatus"></p>
+</section>
+
 <section>
 <h2>5. Produtos no site (<span id="cnt">0</span>)</h2>
 <label for="busca">Buscar por código ou nome</label><input id="busca" placeholder="Ex.: 66789">
@@ -182,7 +203,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <label for="enome">Nome</label><input id="enome">
 <label for="edesc">Descrição curta</label><input id="edesc">
 <label for="edet">Detalhes (opcional)</label><textarea id="edet"></textarea>
-<div class="row2"><div><label for="epreco">Preço em R$ (vazio = Consulte)</label><input id="epreco" inputmode="decimal"></div><div><label for="ecor">Cor</label><select id="ecor"></select></div></div>
+<label class="ck"><input type="checkbox" id="epersonalizado"> Exibir na página “Personalizados”</label>
+<div class="row2"><div><label for="eprecoAprox">Valor aproximado / a partir de (R$)</label><input id="eprecoAprox" inputmode="decimal"></div><div><label for="eprecoOriginal">Valor original (R$)</label><input id="eprecoOriginal" inputmode="decimal"></div></div>
+<div class="row2"><div><label for="eprecoPromo">Valor promocional (R$)</label><input id="eprecoPromo" inputmode="decimal"></div><div><label class="ck"><input type="checkbox" id="eorcamento"> Solicitar orçamento pelo WhatsApp</label></div></div>
+<div class="row2"><div><label class="ck"><input type="checkbox" id="epermitePersonalizacao"> Cliente pode informar como deseja personalizar (opcional)</label></div><div><label for="erotuloPersonalizacao">Texto do campo para o cliente</label><input id="erotuloPersonalizacao" placeholder="Ex.: Qual nome deseja gravar?"></div></div>
+<label for="eplaceholderPersonalizacao">Exemplo/placeholder do campo</label><input id="eplaceholderPersonalizacao" placeholder="Ex.: Digite o nome ou frase desejada">
+<div class="row2"><div><label for="epreco">Preço de venda/carrinho (R$)</label><input id="epreco" inputmode="decimal"></div><div><label for="ecor">Cor</label><select id="ecor"></select></div></div>
 <div class="row2"><div><label for="elinha">Linha</label><select id="elinha"></select></div><div><label for="etipo">Tipo</label><select id="etipo"></select></div></div>
 <label for="envar">Variações numeradas na foto (vazio = nenhuma)</label><input id="envar" inputmode="numeric">
 <div id="evars"></div>
@@ -329,6 +355,7 @@ $("fotos").onchange = async e => {
   $("prev").innerHTML = novas.map(s => `<img src="${s}" alt="">`).join("");
 };
 function novoId() { let n; do { n = 10000 + Math.floor(Math.random() * 90000); } while (P.some(p => p.id === n)); return n; }
+function valorOpcional(id) { const s = $(id).value.trim().replace(",", "."); if (!s) return null; const n = Number(s); if (!Number.isFinite(n) || n < 0) throw new Error("Valor inválido no campo " + id + "."); return n; }
 $("addBtn").onclick = async () => {
   const nome = $("nome").value.trim(), desc = $("desc").value.trim(), det = $("det").value.trim();
   const pr = $("preco").value.trim().replace(",", ".");
@@ -349,7 +376,7 @@ $("addBtn").onclick = async () => {
   $("addBtn").disabled = false;
   const id = novoId(), keys = fin.map((_, i) => "f" + id + "_" + i);
   keys.forEach((k, i) => F[k] = fin[i]);
-  const p = { id, cor: $("cor").value, linha: $("linha").value, tipo: $("tipo").value, nome, desc: desc || nome, preco: pr ? Number(pr) : null, foto: keys[0] };
+  const p = { id, cor: $("cor").value, linha: $("linha").value, tipo: $("tipo").value, nome, desc: desc || nome, preco: pr ? Number(pr) : (precoPromo || precoAprox), foto: keys[0] };
   if ($("freteNovo").checked) p.freteGratis = true;
   if (!$("dispNovo").checked) p.disponivel = false;
   if (keys.length > 1) p.mais = keys.slice(1);
@@ -360,6 +387,49 @@ $("addBtn").onclick = async () => {
   novas = []; $("prev").innerHTML = "";
   desenhar(); marcar(true); toast("Adicionado! Código " + id);
 };
+
+let fotosPersonalizado = [];
+$("pfotos").onchange = async e => {
+  fotosPersonalizado = [];
+  try { for (const f of e.target.files) fotosPersonalizado.push(await reduzir(f)); }
+  catch (err) { alert(err.message); fotosPersonalizado = []; }
+  $("pprev").innerHTML = fotosPersonalizado.map(u => `<img src="${u}" alt="">`).join("");
+};
+$("pAddBtn").onclick = async () => {
+  const nome = $("pnome").value.trim();
+  if (!nome) return alert("Informe o nome do personalizado.");
+  const links = $("plinks").value.split(/\s+/).filter(Boolean);
+  if (links.some(u => !/^https:\/\//i.test(u))) return alert("Os links das fotos precisam começar com https://");
+  if (!fotosPersonalizado.length && !links.length) return alert("Adicione pelo menos uma foto ou link.");
+  let aprox, original, promo;
+  try { aprox = valorOpcional("pprecoAprox"); original = valorOpcional("pprecoOriginal"); promo = valorOpcional("pprecoPromo"); }
+  catch (err) { return alert(err.message); }
+  $("pAddBtn").disabled = true; $("pstatus").textContent = "Processando fotos…";
+  try {
+    for (const u of links) if (!(await testar(u))) throw new Error("Não consegui abrir esta imagem: " + u);
+    const imgs = [];
+    for (const d of fotosPersonalizado) imgs.push(cfgOk() ? await nuvem(d) : d);
+    imgs.push(...links);
+    const id = novoId(), keys = imgs.map((_,i) => "f" + id + "_" + i);
+    keys.forEach((k,i) => F[k] = imgs[i]);
+    const p = { id, cor: $("pcor").value, linha: $("plinha").value, tipo: $("ptipo").value, nome, desc: $("pdesc").value.trim() || nome, detalhes: $("pdet").value.trim(), personalizado: true, foto: keys[0], disponivel: $("pdisponivel").checked };
+    if (aprox != null) p.precoAprox = aprox;
+    if (original != null) p.precoOriginal = original;
+    if (promo != null) p.precoPromo = promo;
+    p.preco = promo || aprox || original || null;
+    if ($("porcamento").checked) p.solicitarOrcamento = true;
+    if ($("ppermitePersonalizacao").checked) p.permitePersonalizacao = true;
+    const rotulo = $("protuloPersonalizacao").value.trim(), placeholder = $("pplaceholderPersonalizacao").value.trim();
+    if (rotulo) p.rotuloPersonalizacao = rotulo;
+    if (placeholder) p.placeholderPersonalizacao = placeholder;
+    if (keys.length > 1) p.mais = keys.slice(1);
+    P.push(p); desenhar(); marcar(true); toast("Personalizado adicionado! Código " + id);
+    ["pnome","pdesc","pdet","pprecoAprox","pprecoOriginal","pprecoPromo","protuloPersonalizacao","pplaceholderPersonalizacao","plinks","pfotos"].forEach(k => $(k).value = "");
+    ["porcamento","ppermitePersonalizacao"].forEach(k => $(k).checked = false); $("pdisponivel").checked = true; fotosPersonalizado = []; $("pprev").innerHTML = ""; $("pstatus").textContent = "Personalizado cadastrado.";
+  } catch (err) { $("pstatus").textContent = ""; alert(err.message || "Não consegui cadastrar o personalizado."); }
+  $("pAddBtn").disabled = false;
+};
+
 function remover(id) {
   const p = P.find(x => x.id === id);
   if (!p) return alert("Não existe produto com o código " + id + ".");
@@ -545,7 +615,9 @@ window.editar = id => {
   const p = P.find(x => x.id === id); if (!p) return;
   EDI = id; EDF = [p.foto].concat(p.mais || []); EDN = []; EVARS = (p.varEsgotadas || []).slice();
   $("ecod").textContent = "Cód. " + id;
-  $("enome").value = p.nome; $("edesc").value = p.desc || ""; $("edet").value = p.detalhes || ""; $("epreco").value = p.preco == null ? "" : p.preco; $("envar").value = p.nvar || ""; $("efrete").checked = elegivelFrete(p); $("edisponivel").checked = p.disponivel !== false;
+  $("enome").value = p.nome; $("edesc").value = p.desc || ""; $("edet").value = p.detalhes || ""; $("epreco").value = p.preco == null ? "" : p.preco;
+  $("epersonalizado").checked = p.personalizado === true; $("eprecoAprox").value = p.precoAprox ?? ""; $("eprecoOriginal").value = p.precoOriginal ?? ""; $("eprecoPromo").value = p.precoPromo ?? ""; $("eorcamento").checked = p.solicitarOrcamento === true; $("epermitePersonalizacao").checked = p.permitePersonalizacao === true; $("erotuloPersonalizacao").value = p.rotuloPersonalizacao || ""; $("eplaceholderPersonalizacao").value = p.placeholderPersonalizacao || "";
+  $("envar").value = p.nvar || ""; $("efrete").checked = elegivelFrete(p); $("edisponivel").checked = p.disponivel !== false;
   $("ecor").innerHTML = COR.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join(""); $("ecor").value = p.cor || "";
   $("elinha").innerHTML = LIN.map(l => `<option value="${l.id}">${esc(l.nome)}</option>`).join(""); $("elinha").value = p.linha;
   tiposEd(p.tipo); $("est").textContent = ""; edGal(); desenharVarsEd(); $("ed").hidden = false;
@@ -567,10 +639,23 @@ $("eAddF").onclick = async () => {
 $("eCancel").onclick = () => { EDN.forEach(k => delete F[k]); EDN = []; EVARS = []; $("ed").hidden = true; };
 $("eSalvar").onclick = () => {
   const p = P.find(x => x.id === EDI), nome = $("enome").value.trim(), pr = $("epreco").value.trim().replace(",", ".");
+  let precoAprox, precoOriginal, precoPromo;
+  try { precoAprox = valorOpcional("eprecoAprox"); precoOriginal = valorOpcional("eprecoOriginal"); precoPromo = valorOpcional("eprecoPromo"); } catch (err) { return alert(err.message); }
   if (!nome) return alert("O nome não pode ficar vazio.");
   if (pr && isNaN(Number(pr))) return alert("Preço inválido. Use só números, como 25 ou 25,50.");
   if (!$("etipo").value) return alert("Escolha o tipo.");
-  Object.assign(p, { nome, desc: $("edesc").value.trim() || nome, cor: $("ecor").value, linha: $("elinha").value, tipo: $("etipo").value, preco: pr ? Number(pr) : null });
+  Object.assign(p, { nome, desc: $("edesc").value.trim() || nome, cor: $("ecor").value, linha: $("elinha").value, tipo: $("etipo").value, preco: pr ? Number(pr) : (precoPromo || precoAprox || null) });
+  p.personalizado = $("epersonalizado").checked;
+  if (p.personalizado) { } else delete p.personalizado;
+  if (precoAprox != null) p.precoAprox = precoAprox; else delete p.precoAprox;
+  if (precoOriginal != null) p.precoOriginal = precoOriginal; else delete p.precoOriginal;
+  if (precoPromo != null) p.precoPromo = precoPromo; else delete p.precoPromo;
+  if ($("eorcamento").checked) p.solicitarOrcamento = true; else delete p.solicitarOrcamento;
+  if ($("epermitePersonalizacao").checked) p.permitePersonalizacao = true; else delete p.permitePersonalizacao;
+  const rotuloPersonalizacao = $("erotuloPersonalizacao").value.trim();
+  const placeholderPersonalizacao = $("eplaceholderPersonalizacao").value.trim();
+  if (rotuloPersonalizacao) p.rotuloPersonalizacao = rotuloPersonalizacao; else delete p.rotuloPersonalizacao;
+  if (placeholderPersonalizacao) p.placeholderPersonalizacao = placeholderPersonalizacao; else delete p.placeholderPersonalizacao;
   const det = $("edet").value.trim(); if (det) p.detalhes = det; else delete p.detalhes;
   const nv = Math.floor(Number($("envar").value)); if (nv >= 2) p.nvar = Math.min(nv, 20); else { delete p.nvar; delete p.varEsgotadas; }
   if (p.nvar) p.varEsgotadas = EVARS.filter(v => v >= 1 && v <= p.nvar);
@@ -636,7 +721,7 @@ function desenhar() {
     const L = LIN.find(x => x.id === p.linha), T = TIP.find(x => x.id === p.tipo);
     return `<div class="item"><img class="thumb" src="${F[p.foto] || ""}" alt="">
     <div><div class="cod">Cód. ${p.id}</div><div class="nm">${esc(p.nome)}</div>
-    <div class="meta">${esc(L ? L.nome : "")} · ${esc(T ? T.nome : "")} · ${brl(p.preco)}${p.nvar ? " · " + p.nvar + " variações" : ""} · ${p.disponivel === false ? "ESGOTADO" : "Disponível"}${elegivelFrete(p) ? " · Frete grátis" : ""}</div>
+    <div class="meta">${esc(L ? L.nome : "")} · ${esc(T ? T.nome : "")} · ${p.personalizado ? "PERSONALIZADO · " : ""}${p.precoPromo ? "Promo " + brl(p.precoPromo) : p.precoAprox ? "A partir de " + brl(p.precoAprox) : brl(p.preco)}${p.solicitarOrcamento ? " · Orçamento WhatsApp" : ""}${p.nvar ? " · " + p.nvar + " variações" : ""} · ${p.disponivel === false ? "ESGOTADO" : "Disponível"}${elegivelFrete(p) ? " · Frete grátis" : ""}</div>
     <div class="acts"><select aria-label="Cor" onchange="setCor(${p.id},this.value)" style="width:auto;padding:7px"><option value="">⚠ sem cor</option>${COR.map(c => `<option value="${c.id}"${p.cor === c.id ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></div>
     <div class="acts" style="flex-wrap:wrap"><button class="sec" onclick="editar(${p.id})">Editar</button><button class="sec" onclick="setDisp(${p.id},${p.disponivel === false ? "true" : "false"})">${p.disponivel === false ? "Reativar" : "Esgotar"}</button><input aria-label="Preço" inputmode="decimal" value="${p.preco == null ? "" : p.preco}" placeholder="Consulte" onchange="preco(${p.id},this.value)"><input aria-label="Variações" inputmode="numeric" value="${p.nvar || ""}" placeholder="var." style="width:70px" onchange="setNvar(${p.id},this.value)"><button class="del" onclick="rem(${p.id})">Remover</button></div></div></div>`;
   }).join("") : `<p class="hint">${P.length ? "Nada encontrado para essa busca." : "Nenhum produto no site. Adicione o primeiro acima."}</p>`;
@@ -647,6 +732,8 @@ function atualizarSelects() {
   if (LIN.some(l => l.id === v)) $("linha").value = v;
   $("kalvo").innerHTML = '<option value="">Sem link</option>' + LIN.map(l => `<option value="linha:${l.id}">Abrir a linha ${esc(l.nome)}</option>`).join("") + '<option value="produto">Abrir um produto (digite o código)</option><option value="url">Abrir um link (digite abaixo)</option>';
   tiposDaLinha();
+  if ($("pcor")) $("pcor").innerHTML = COR.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join("");
+  if ($("plinha")) { $("plinha").innerHTML = LIN.map(l => `<option value="${l.id}">${esc(l.nome)}</option>`).join(""); $("plinha").onchange = () => { const l = $("plinha").value; $("ptipo").innerHTML = TIP.filter(t => !t.apenas || t.apenas.includes(l)).map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join(""); }; $("plinha").onchange(); }
   $("cl").innerHTML = LIN.map(l => `<label class="ck"><input type="checkbox" value="${l.id}"> ${esc(l.nome)}</label>`).join("");
 }
 function slug(n, usados) {
