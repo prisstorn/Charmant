@@ -457,6 +457,23 @@ body {
   .charmant-natal-guirlanda:after{letter-spacing:7px}
 }
 
+
+/* Administração: nenhum botão exposto na vitrine; acesso por gesto secreto no logotipo */
+.ch-admin-tools{display:none;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px dashed #d9ad5f;border-radius:8px;background:#2a0710}
+body.ch-admin-on .ch-admin-tools{display:flex}
+.ch-admin-tools button{border:1px solid #d9ad5f;border-radius:6px;padding:7px 9px;background:#f4dfad;color:#3a0610;font-size:11px;font-weight:800}
+.ch-admin-tools button.ch-danger{background:#3a0610;color:#ffd0d0;border-color:#d88}
+#ch-admin-login[hidden],#ch-admin-panel[hidden]{display:none!important}
+#ch-admin-login,#ch-admin-panel{position:fixed;inset:0;z-index:10001;background:rgba(15,2,6,.91);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ch-admin-box{width:min(100%,520px);max-height:92dvh;overflow:auto;background:#3a0610;color:#f8e7c3;border:1px solid #d9ad5f;border-radius:14px;padding:20px;box-shadow:0 20px 60px #0009}
+.ch-admin-box h2{font:700 22px Georgia,serif;color:#f5dc9c;margin:0 0 12px}
+.ch-admin-box label{display:block;margin:10px 0 4px;color:#f5dc9c;font-size:13px}
+.ch-admin-box input,.ch-admin-box textarea,.ch-admin-box select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d9ad5f;border-radius:7px;background:#fff5df;color:#3a0610;font:15px Arial,sans-serif}
+.ch-admin-box textarea{min-height:75px}
+.ch-admin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ch-admin-row button{flex:1;min-width:110px;padding:11px;border-radius:7px;border:1px solid #d9ad5f;background:#f5dc9c;color:#3a0610;font-weight:800}
+.ch-admin-row button.secondary{background:transparent;color:#f5dc9c}
+.ch-admin-status{font:13px Arial,sans-serif;line-height:1.45;color:#f4dfad;margin:10px 0 0;overflow-wrap:anywhere}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5102740909764926"
      crossorigin="anonymous"></script>
@@ -556,6 +573,31 @@ body {
 <button class="fim" onclick="enviar()">Comprar pelo WhatsApp</button>
 <button class="fechar" onclick="fechar()">Continuar comprando</button>
 </div></div>
+<script id="charmant-admin-render-stub">function chAdminToolsHTML(){ return ""; }</script>
+
+<div id="ch-admin-login" hidden>
+ <div class="ch-admin-box">
+  <h2>Charmant · Acesso administrativo</h2>
+  <p style="font:13px Arial,sans-serif;line-height:1.5">Acesso reservado. Informe seu repositório e token do GitHub para habilitar a edição dos produtos.</p>
+  <label for="ch-gh-repo">Repositório (usuário/nome)</label><input id="ch-gh-repo" autocomplete="off" placeholder="usuario/charmant">
+  <label for="ch-gh-branch">Branch</label><input id="ch-gh-branch" value="main" autocomplete="off">
+  <label for="ch-gh-token">Token do GitHub</label><input id="ch-gh-token" type="password" autocomplete="off">
+  <p class="ch-admin-status">O token não é incluído no arquivo HTML. Ele será guardado somente neste navegador para facilitar os próximos acessos.</p>
+  <div class="ch-admin-row"><button type="button" onclick="chAdminConnect()">Entrar</button><button class="secondary" type="button" onclick="chAdminCloseLogin()">Cancelar</button></div>
+ </div>
+</div>
+<div id="ch-admin-panel" hidden>
+ <div class="ch-admin-box">
+  <h2 id="ch-admin-title">Editar produto</h2>
+  <label for="ch-edit-name">Nome</label><input id="ch-edit-name">
+  <label for="ch-edit-desc">Descrição</label><textarea id="ch-edit-desc"></textarea>
+  <label for="ch-edit-price">Preço (R$) — vazio para consultar</label><input id="ch-edit-price" inputmode="decimal">
+  <label for="ch-edit-stock">Disponibilidade</label><select id="ch-edit-stock"><option value="yes">Disponível</option><option value="no">Esgotado</option></select>
+  <p id="ch-admin-edit-status" class="ch-admin-status"></p>
+  <div class="ch-admin-row"><button type="button" onclick="chAdminSaveProduct()">Salvar e publicar</button><button class="secondary" type="button" onclick="chAdminCloseEdit()">Cancelar</button></div>
+ </div>
+</div>
+
 <script>
 // ===== EDITE AQUI =====
 const LOJA = { nome: "Charmant", slogan: "peças que encantam", whatsapp: "5588996783102" }; // DDI + DDD + número, só dígitos
@@ -1240,7 +1282,7 @@ function cardHTML(p) {
     <div class="card" data-prod-id="${p.id}"><i class="tp t1"></i><i class="tp t2"></i><div class="paper">
     <div class="img" onclick="abrirDet(${p.id})">${foto(p)}${precoHTML(p)}</div>
     <div class="info"><div class="nome" onclick="abrirDet(${p.id})">${p.nome}</div><div class="desc">${descSemFrete(p)}${p.nvar > 1 ? ` · ${p.nvar} variações` : ""}</div>${freteElegivel(p) ? `<span class="frete-selo">🚚 ELEGÍVEL AO FRETE GRÁTIS</span>` : ""}${!produtoDisponivel(p) ? `<span class="esgotado-selo">ESGOTADO</span>` : ""}<button class="ver" onclick="abrirDet(${p.id})">VER DETALHES</button>
-    ${!produtoDisponivel(p) ? `<button class="add" disabled>ESGOTADO</button>` : p.personalizado ? `<button class="add" onclick="abrirDet(${p.id})">${p.solicitarOrcamento ? "SOLICITAR ORÇAMENTO" : "PERSONALIZAR / VER OPÇÕES"}</button>` : p.solicitarOrcamento ? `<button class="add" onclick="perguntar(${p.id})">SOLICITAR ORÇAMENTO</button>` : p.nvar > 1 ? `<button class="add" onclick="abrirDet(${p.id})">ESCOLHER OPÇÕES DE COMPRA</button>` : p.preco == null ? `<button class="add" onclick="perguntar(${p.id})">CONSULTAR PELO WHATSAPP</button>` : `<button class="add" onclick="add(${p.id})">ADICIONAR AO CARRINHO</button>`}</div></div></div>`;
+    ${!produtoDisponivel(p) ? `<button class="add" disabled>ESGOTADO</button>` : p.personalizado ? `<button class="add" onclick="abrirDet(${p.id})">${p.solicitarOrcamento ? "SOLICITAR ORÇAMENTO" : "PERSONALIZAR / VER OPÇÕES"}</button>` : p.solicitarOrcamento ? `<button class="add" onclick="perguntar(${p.id})">SOLICITAR ORÇAMENTO</button>` : p.nvar > 1 ? `<button class="add" onclick="abrirDet(${p.id})">ESCOLHER OPÇÕES DE COMPRA</button>` : p.preco == null ? `<button class="add" onclick="perguntar(${p.id})">CONSULTAR PELO WHATSAPP</button>` : `<button class="add" onclick="add(${p.id})">ADICIONAR AO CARRINHO</button>`}${chAdminToolsHTML(p)}</div></div></div>`;
 }
 function sobreHTML() {
   const cards = SOBRE.map(s => {
@@ -1414,24 +1456,127 @@ iniciar();
 </script>
 
 
-<script id="charmant-admin-shortcut">
-(() => {
-  const marca = document.querySelector(".topo .mk");
-  if (!marca) return;
-  let toques = 0;
-  let reinicia = null;
-  marca.addEventListener("click", () => {
-    toques += 1;
-    clearTimeout(reinicia);
-    if (toques >= 5) {
-      toques = 0;
-      window.location.href = "admin.html";
-      return;
-    }
-    reinicia = setTimeout(() => { toques = 0; }, 1800);
-  });
-})();
-</script>
+<script id="charmant-instore-admin">
+/* Administração discreta: cinco toques rápidos no logotipo abrem o acesso */
+let chLogoTaps=[];
+document.querySelector(".mk")?.addEventListener("click",function(ev){
+ const now=Date.now(); chLogoTaps=chLogoTaps.filter(t=>now-t<1800); chLogoTaps.push(now);
+ if(chLogoTaps.length>=5){chLogoTaps=[];ev.stopImmediatePropagation();chAdminOpenLogin();}
+},true);
 
+let chAdminActive=false,chAdminRepo="",chAdminBranch="main",chAdminToken="",chAdminSha="",chAdminOriginalHTML="",chAdminEditingId=null;
+function chAdminSaved(){
+ try{const x=JSON.parse(localStorage.getItem("charmantGH")||"{}");chAdminRepo=x.repo||"";chAdminBranch=x.branch||"main";chAdminToken=x.token||"";}catch(e){}
+}
+function chAdminOpenLogin(){
+ chAdminSaved();
+ document.getElementById("ch-gh-repo").value=chAdminRepo;
+ document.getElementById("ch-gh-branch").value=chAdminBranch;
+ document.getElementById("ch-gh-token").value=chAdminToken;
+ document.getElementById("ch-admin-login").hidden=false;
+}
+function chAdminCloseLogin(){document.getElementById("ch-admin-login").hidden=true;}
+function chAdminUrl(){return "https://api.github.com/repos/"+chAdminRepo+"/contents/index.html";}
+function chAdminHeaders(){return {Authorization:"Bearer "+chAdminToken,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};}
+function chAdminErr(s){return ({401:"Token inválido ou vencido.",403:"O token precisa de permissão Contents: Read and write.",404:"Repositório, branch ou index.html não encontrado.",409:"O arquivo mudou no GitHub. Atualize a página e tente novamente.",422:"O GitHub recusou a atualização."}[s]||"Erro "+s+" do GitHub.");}
+function chAdminExtractProducts(source){
+ const key="const PRODUTOS = ", start=source.indexOf(key);
+ if(start<0)throw new Error("Não encontrei a lista de produtos no HTML do repositório.");
+ let i=start+key.length;while(/\s/.test(source[i]||""))i++;
+ if(source[i]!=="[")throw new Error("Formato da lista de produtos inesperado.");
+ let depth=0,quote="",escape=false;
+ for(let j=i;j<source.length;j++){
+  const c=source[j];
+  if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}
+  if(c==='"'||c==="'"||c==="`"){quote=c;continue;}
+  if(c==="[")depth++;else if(c==="]"&&--depth===0)return [start+key.length,j+1];
+ }
+ throw new Error("A lista de produtos está incompleta.");
+}
+async function chAdminReadRemote(){
+ const r=await fetch(chAdminUrl()+"?ref="+encodeURIComponent(chAdminBranch),{headers:chAdminHeaders()});
+ if(!r.ok)throw new Error(chAdminErr(r.status));
+ const meta=await r.json();let source="";
+ if(meta.content&&meta.encoding==="base64"){
+  const binary=atob(meta.content.replace(/\s/g,""));
+  source=new TextDecoder("utf-8").decode(Uint8Array.from(binary,c=>c.charCodeAt(0)));
+ }else if(meta.download_url){
+  const raw=await fetch(meta.download_url,{headers:{Authorization:"Bearer "+chAdminToken}});
+  if(!raw.ok)throw new Error("Não consegui ler o HTML atual do GitHub.");
+  source=await raw.text();
+ }else throw new Error("O GitHub não retornou o conteúdo do arquivo.");
+ return {meta,source};
+}
+async function chAdminConnect(){
+ chAdminRepo=document.getElementById("ch-gh-repo").value.trim();
+ chAdminBranch=document.getElementById("ch-gh-branch").value.trim()||"main";
+ chAdminToken=document.getElementById("ch-gh-token").value.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(chAdminRepo)||!chAdminToken){alert("Informe o repositório e o token.");return;}
+ try{
+  const {meta,source}=await chAdminReadRemote();
+  const range=chAdminExtractProducts(source);
+  const products=JSON.parse(source.slice(range[0],range[1]));
+  if(!Array.isArray(products))throw new Error("O catálogo remoto não é uma lista válida.");
+  PRODUTOS.splice(0,PRODUTOS.length,...products);
+  chAdminOriginalHTML=source;chAdminSha=meta.sha;
+  localStorage.setItem("charmantGH",JSON.stringify({repo:chAdminRepo,branch:chAdminBranch,token:chAdminToken}));
+  chAdminActive=true;document.body.classList.add("ch-admin-on");chAdminCloseLogin();desenhar();
+  alert("Modo administradora ativado. Os controles aparecem nos cartões de produtos.");
+ }catch(e){alert("Não consegui conectar: "+e.message);}
+}
+function chAdminToolsHTML(p){
+ if(!chAdminActive)return "";
+ return `<div class="ch-admin-tools"><button type="button" onclick="chAdminEdit(${p.id});event.stopPropagation()">✎ Editar</button><button type="button" onclick="chAdminStock(${p.id});event.stopPropagation()">${p.disponivel===false?"↻ Reativar":"◷ Esgotar"}</button><button type="button" class="ch-danger" onclick="chAdminRemove(${p.id});event.stopPropagation()">✕ Remover</button></div>`;
+}
+function chAdminEdit(id){
+ const p=PRODUTOS.find(x=>x.id===id);if(!p)return;chAdminEditingId=id;
+ document.getElementById("ch-admin-title").textContent="Editar · "+p.nome;
+ document.getElementById("ch-edit-name").value=p.nome||"";
+ document.getElementById("ch-edit-desc").value=p.desc||"";
+ document.getElementById("ch-edit-price").value=p.preco==null?"":String(p.preco).replace(".",",");
+ document.getElementById("ch-edit-stock").value=p.disponivel===false?"no":"yes";
+ document.getElementById("ch-admin-edit-status").textContent="Código "+id;
+ document.getElementById("ch-admin-panel").hidden=false;
+}
+function chAdminCloseEdit(){document.getElementById("ch-admin-panel").hidden=true;chAdminEditingId=null;}
+function chAdminPrice(v){
+ if(!v.trim())return null;
+ const n=Number(v.trim().replace(/\./g,"").replace(",","."));
+ if(!Number.isFinite(n)||n<0)throw new Error("Preço inválido. Exemplo: 29,90.");
+ return Math.round(n*100)/100;
+}
+async function chAdminSaveProduct(){
+ const p=PRODUTOS.find(x=>x.id===chAdminEditingId);if(!p)return;
+ const name=document.getElementById("ch-edit-name").value.trim();
+ if(!name){alert("O nome não pode ficar vazio.");return;}
+ try{
+  p.nome=name;p.desc=document.getElementById("ch-edit-desc").value.trim()||name;
+  p.preco=chAdminPrice(document.getElementById("ch-edit-price").value);
+  if(document.getElementById("ch-edit-stock").value==="no")p.disponivel=false;else delete p.disponivel;
+  await chAdminPublish();chAdminCloseEdit();desenhar();alert("Alterações publicadas no GitHub.");
+ }catch(e){alert("Não foi possível salvar: "+e.message);}
+}
+async function chAdminStock(id){
+ const p=PRODUTOS.find(x=>x.id===id);if(!p)return;const was=p.disponivel;
+ if(was===false)delete p.disponivel;else p.disponivel=false;
+ try{await chAdminPublish();desenhar();}catch(e){if(was===false)p.disponivel=false;else delete p.disponivel;alert("Não foi possível atualizar: "+e.message);}
+}
+async function chAdminRemove(id){
+ const i=PRODUTOS.findIndex(x=>x.id===id);if(i<0)return;
+ if(!confirm("Remover definitivamente este produto do catálogo?"))return;
+ const [p]=PRODUTOS.splice(i,1);
+ try{await chAdminPublish();desenhar();}catch(e){PRODUTOS.splice(i,0,p);alert("Não foi possível remover: "+e.message);}
+}
+async function chAdminPublish(){
+ const {meta,source}=await chAdminReadRemote();
+ const [start,end]=chAdminExtractProducts(source);
+ const updated=source.slice(0,start)+JSON.stringify(PRODUTOS,null,2)+source.slice(end);
+ const bytes=new TextEncoder().encode(updated);let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ const put=await fetch(chAdminUrl(),{method:"PUT",headers:chAdminHeaders(),body:JSON.stringify({message:"Atualização do catálogo Charmant",content:btoa(binary),sha:meta.sha,branch:chAdminBranch})});
+ if(!put.ok)throw new Error(chAdminErr(put.status));
+ const result=await put.json();chAdminSha=result.content.sha;chAdminOriginalHTML=updated;
+}
+</script>
 </body>
 </html>
