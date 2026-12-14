@@ -517,11 +517,55 @@ body.ch-admin-on #ch-admin-savebar.has-changes{display:flex}
 .ch-checkout-info{line-height:1.5}
 @media(max-width:520px){.ch-guia-rapido{margin:9px 9px 15px;padding:12px 10px}.ch-entrega-opcoes{grid-template-columns:1fr}.ch-entrega-opcoes>div{padding:9px}.ch-comecar-titulo{font-size:1.12rem;margin-top:16px}}
 
+
+.ch-entrega-campos{margin:14px 0 8px;padding:13px;border:1px solid var(--gold);border-radius:10px;background:rgba(255,239,202,.12);color:var(--ink)}
+.ch-entrega-campos label{display:block;margin:10px 0 3px;font:700 .92rem "Playfair Display",Georgia,serif;color:var(--wine)}
+.ch-entrega-campos select,.ch-entrega-campos input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--gold);border-radius:7px;background:var(--inp);color:var(--ink);font:inherit}
+.ch-entrega-ajuda{margin:9px 0 0;color:var(--mut);font-size:.92rem;line-height:1.3}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5102740909764926"
      crossorigin="anonymous"></script>
 <meta property="og:title" content="Charmant · peças que encantam">
 <meta property="og:description" content="Semijoias folheadas, ouro 18k e prata.">
+
+<style id="charmant-melhorias-catalogo-e-produto">
+/* Estoque esgotado: permanece no fim da categoria, visualmente discreto e sem CTA de compra */
+.card-esgotado{opacity:.48;filter:grayscale(1) drop-shadow(0 3px 5px rgba(0,0,0,.25))!important}
+.card-esgotado .paper{background:linear-gradient(135deg,#ded8cf,#c9c1b7)!important;color:#514943!important}
+.card-esgotado .img img{filter:grayscale(1)}
+.card-esgotado .preco{opacity:.7}
+.esgotado-selo{display:inline-block;align-self:center;margin:7px auto 2px;padding:5px 11px;border:1px solid currentColor;border-radius:999px;font:800 .68rem "Playfair Display",Georgia,serif;letter-spacing:.08em;color:var(--wine);text-align:center}
+.card-esgotado .esgotado-selo{color:#514943}
+/* Produto em página cheia, com rolagem própria e ação de compra fixa */
+#det{align-items:stretch!important;justify-content:stretch!important;background:var(--p1)!important;z-index:80}
+#det .sheet{
+  width:100%!important;max-width:none!important;height:100vh;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+  border:0!important;border-radius:0!important;border-bottom:0!important;
+  padding:calc(58px + env(safe-area-inset-top,0px)) 18px calc(126px + env(safe-area-inset-bottom,0px))!important;
+  -webkit-overflow-scrolling:touch;
+}
+#det .sheet .x{
+  position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px))!important;right:14px!important;
+  z-index:95!important;width:42px;height:42px;border:1px solid var(--gold)!important;border-radius:50%;
+  background:var(--p1)!important;color:var(--ink)!important;box-shadow:0 2px 9px rgba(0,0,0,.16);font-size:1.25rem
+}
+#detc{max-width:760px;margin:0 auto;padding-bottom:14px}
+#det .dfoto{margin-top:0;min-height:220px;border-radius:10px;overflow:hidden}
+#det .dfoto img{max-height:min(54vh,520px);max-width:100%;object-fit:contain}
+#det .fim{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:90!important;
+  width:100%!important;min-height:calc(72px + env(safe-area-inset-bottom,0px))!important;
+  margin:0!important;padding:13px 20px calc(13px + env(safe-area-inset-bottom,0px))!important;
+  border:0!important;border-top:1.5px solid var(--gold)!important;border-radius:0!important;
+  box-shadow:0 -5px 18px rgba(0,0,0,.2)!important;font-size:.92rem!important;
+}
+body.det-aberto{overflow:hidden!important;overscroll-behavior:none}
+@media(min-width:700px){
+  #det .sheet{padding-left:32px!important;padding-right:32px!important}
+  #det .fim{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,760px)!important;border-left:1px solid var(--gold)!important;border-right:1px solid var(--gold)!important}
+}
+</style>
 </head>
 <body>
 <div id="charmant-neve" aria-hidden="true"></div>
@@ -620,8 +664,30 @@ body.ch-admin-on #ch-admin-savebar.has-changes{display:flex}
   <b>🚚 Entrega</b>
   Quixadá e região: taxa de acordo com o bairro.<br>Demais cidades do Ceará: frete a partir de R$ 15.
 </div>
-<input id="nome" placeholder="Seu nome">
-<input id="obs" placeholder="Seu bairro ou CEP (para combinar a entrega)">
+<input id="nome" placeholder="Seu nome" autocomplete="name">
+<div class="ch-entrega-campos">
+  <label for="ch-modalidade">Como deseja receber seu pedido?</label>
+  <select id="ch-modalidade" onchange="atualizarCamposEntrega()">
+    <option value="entrega">Receber por entrega</option>
+    <option value="retirada">Retirar / combinar retirada</option>
+  </select>
+  <div id="ch-destino-wrap">
+    <label for="ch-destino">Onde será a entrega?</label>
+    <select id="ch-destino" onchange="atualizarCamposEntrega()">
+      <option value="quixada">Quixadá e região</option>
+      <option value="fora">Outra cidade do Ceará</option>
+    </select>
+  </div>
+  <div id="ch-endereco-wrap">
+    <label for="ch-endereco">Endereço para entrega</label>
+    <input id="ch-endereco" placeholder="Rua, número, bairro e complemento" autocomplete="street-address">
+  </div>
+  <div id="ch-cep-wrap" hidden>
+    <label for="ch-cep">CEP</label>
+    <input id="ch-cep" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code" maxlength="9" oninput="mascararCep(this)">
+  </div>
+  <p class="ch-entrega-ajuda" id="ch-entrega-ajuda">Informe o endereço completo para calcularmos a taxa conforme o bairro.</p>
+</div>
 <div id="dica3" class="dica d3" role="status" hidden><b>Informe seu nome e toque em “Finalizar pedido pelo WhatsApp” ↓</b><span>A compra será finalizada no WhatsApp: lá você escolhe a forma de pagamento e a entrega ou retirada!</span><button class="dn" onclick="dicasOff()">Não mostrar mais dicas</button></div>
 <button class="fim" onclick="enviar()">Finalizar pedido pelo WhatsApp</button>
 <button class="fechar" onclick="fechar()">Continuar comprando</button>
@@ -1116,7 +1182,7 @@ const CUPONS = [
 const HOME_LINHAS = ["inox", "prata925", "folheados"];
 let DEST = null;
 function embaralhar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function secao(titulo, lista, extra, cls) { return lista.length ? `<section class="hsec${cls ? " " + cls : ""}"><div class="hh"><h3>${titulo}</h3>${extra || ""}</div><div class="hrow">${lista.map(cardHTML).join("")}</div></section>` : ""; }
+function secao(titulo, lista, extra, cls) { const ordenada = ordenarCatalogo(lista); return ordenada.length ? `<section class="hsec${cls ? " " + cls : ""}"><div class="hh"><h3>${titulo}</h3>${extra || ""}</div><div class="hrow">${ordenada.map(cardHTML).join("")}</div></section>` : ""; }
 let THUMBS_CATEGORIAS = null;
 function categoriasHTML() {
   if (!THUMBS_CATEGORIAS) {
@@ -1158,12 +1224,12 @@ function iniciarBanner() {
   tocar();
 }
 function homeHTML() {
-  const novos = PRODUTOS.slice(-6).reverse();
+  const novos = ordenarCatalogo(PRODUTOS.slice(-6));
   if (!DEST) { const ids = new Set(novos.map(p => p.id)); let pool = PRODUTOS.filter(p => !ids.has(p.id)); if (pool.length < 6) pool = PRODUTOS; DEST = embaralhar(pool).slice(0, 6).map(p => p.id); }
   let h = `<section class="personalizados-home"><div class="ph-kicker">✦ EXCLUSIVIDADE CHARMANT ✦</div><h3>Personalizados</h3><p>Transforme nomes e momentos especiais em peças únicas, com a qualidade Charmant e opções para diferentes ocasiões.</p><button class="add" onclick="abrirPersonalizados()">CONHECER PERSONALIZADOS</button></section>` + secao("✦ Novidades", novos, `<button onclick="abrirNovidades()">Ver mais →</button>`) + secao("✦ Destaques", DEST.map(id => PRODUTOS.find(p => p.id === id)).filter(Boolean));
   HOME_LINHAS.forEach((id, index) => {
     const l = LINHAS.find(x => x.id === id);
-    if (l) h += secao(l.nome, PRODUTOS.filter(p => p.linha === id).slice(-8).reverse(), `<button onclick="ir('${id}','todos')">Ver tudo →</button>`, id === "prata925" ? "roxo" : "");
+    if (l) h += secao(l.nome, PRODUTOS.filter(p => p.linha === id).slice(-8), `<button onclick="ir('${id}','todos')">Ver tudo →</button>`, id === "prata925" ? "roxo" : "");
     // Intercala os Achadinhos depois da primeira vitrine de produtos, sem colocá-los no topo ou no fim da página.
     if (index === 0) h += `<div id="achadinhos-slot"></div>`;
   });
@@ -1213,7 +1279,7 @@ function aplicarRota() {
   }
   const h = location.hash || "#/", pm = h.match(/^#p(\d+)(?:-(\d+))?$/);
   if (pm) { const p = PRODUTOS.find(x => x.id === Number(pm[1])); if (p) { fechar(); fecharMenu(); abrirDet(p.id, pm[2] && Number(pm[2]) <= (p.nvar || 0) ? Number(pm[2]) : 0, true); return; } }
-  document.getElementById("det").classList.remove("on"); detPush = false; fechar(); fecharMenu();
+  document.getElementById("det").classList.remove("on"); document.body.classList.remove("det-aberto"); detPush = false; fechar(); fecharMenu();
   if (h === hashAtual()) { tituloPag(); return; }
   rotaOn = true;
   try {
@@ -1280,6 +1346,7 @@ function renderAchadinhos() {
 }
 
 function iniciar() {
+  atualizarCamposEntrega();
   document.getElementById("sub").textContent = LOJA.slogan;
   document.title = LOJA.nome;
   desenhar();
@@ -1310,8 +1377,22 @@ function descSemFrete(p) {
     .replace(/🚚?\s*eleg[ií]vel\s+(?:a|ao)\s+frete\s+gr[aá]tis(?:,?\s*na\s+compra\s+de\s+2\s+produtos\s+ou\s+mais)?/ig, " ")
     .replace(/\s{2}/g, " ").trim();
 }
-function produtoDisponivel(p) { return !p || p.disponivel !== false; }
-function variacaoDisponivel(p, v) { return !p || !(p.varEsgotadas || []).includes(Number(v)); }
+function produtoDisponivel(p) {
+  if (!p || p.disponivel === false) return false;
+  if (Number(p.nvar) > 1) {
+    const esgotadas = new Set((p.varEsgotadas || []).map(Number));
+    return Array.from({length:Number(p.nvar)}, (_, i) => i + 1).some(v => !esgotadas.has(v));
+  }
+  return true;
+}
+function variacaoDisponivel(p, v) { return !p || !(p.varEsgotadas || []).map(Number).includes(Number(v)); }
+/* A ordem no array é a ordem de cadastro: os itens mais recentes ficam no fim. */
+function ordenarCatalogo(lista) {
+  return lista.slice().sort((a, b) => {
+    const disp = Number(produtoDisponivel(b)) - Number(produtoDisponivel(a));
+    return disp || PRODUTOS.indexOf(b) - PRODUTOS.indexOf(a);
+  });
+}
 function galeria(p) { return [p.foto].concat(p.mais || []); }
 function escolherVar(v) { detVar = v; desenharDet(); }
 function addDet(id) {
@@ -1326,12 +1407,14 @@ function addDet(id) {
 }
 function abrirDet(id, v, semUrl) {
   detId = id; detFoto = 0; detVar = v || 0; desenharDet(); document.getElementById("det").classList.add("on");
+  document.body.classList.add("det-aberto");
   const p = PRODUTOS.find(x => x.id === id); if (p) document.title = p.nome + " | Charmant";
   if (semUrl) return;
   try { const h = "#p" + id + (v ? "-" + v : ""); if (location.hash !== h) { history.pushState(null, "", h); detPush = true; } } catch (e) {}
 }
 function fecharDet() {
   document.getElementById("det").classList.remove("on");
+  document.body.classList.remove("det-aberto");
   if (detPush) { detPush = false; try { history.back(); } catch (e) {} return; }
   if (/^\/produto\/\d+\/?$/.test(location.pathname)) {
     try { history.replaceState(null, "", "/" + hashAtual()); } catch (e) {}
@@ -1352,11 +1435,9 @@ function desenharDet() {
   const mini0 = g.length > 1 ? `<div class="dmini">${g.map((k, i) => `<img class="${i === detFoto ? "on" : ""}" src="${FOTOS[k]}" onclick="trocarFoto(${i})" alt="">`).join("")}</div>` : "";
   const mini = mini0 + (vr ? `<div class="dvar">Escolha a variação${detVar ? ": <b>" + detVar + "</b>" : ""}</div><div class="vopts">${Array.from({ length: p.nvar }, (_, i) => `<button class="vo${detVar === i + 1 ? " on" : ""}" ${variacaoDisponivel(p, i + 1) ? "" : "disabled"} onclick="escolherVar(${i + 1})" aria-label="Variação ${i + 1}${variacaoDisponivel(p, i + 1) ? "" : ", esgotada"}">${i + 1}${variacaoDisponivel(p, i + 1) ? "" : " ×"}</button>`).join("")}</div>` : "");
   const todasVariacoesEsgotadas = vr && Array.from({length:p.nvar},(_,i)=>i+1).every(v=>!variacaoDisponivel(p,v));
-  const botao = !produtoDisponivel(p)
-    ? `<button class="fim" disabled>PRODUTO ESGOTADO</button>`
-    : todasVariacoesEsgotadas
-      ? `<button class="fim" disabled>TODAS AS VARIAÇÕES ESGOTADAS</button>`
-      : p.solicitarOrcamento || p.preco == null
+  const botao = !produtoDisponivel(p) || todasVariacoesEsgotadas
+    ? ""
+    : p.solicitarOrcamento || p.preco == null
         ? `<button class="fim" onclick="perguntar(${p.id})">Solicitar orçamento pelo WhatsApp</button>`
         : `<button class="fim" onclick="addDet(${p.id})">ADICIONAR AO PEDIDO</button>`;
   const statusProduto = !produtoDisponivel(p) ? `<div class="esgotado-selo">ESGOTADO</div>` : todasVariacoesEsgotadas ? `<div class="esgotado-selo">TODAS AS VARIAÇÕES ESGOTADAS</div>` : "";
@@ -1408,18 +1489,19 @@ function abrirPersonalizados() {
   document.getElementById("busca").value = ""; aplicarTema(""); fecharMenu(); mostrar("personalizados"); renderPersonalizados(); sincUrl();
 }
 function renderPersonalizados() {
-  const lista = PRODUTOS.filter(p => p.personalizado === true && produtoDisponivel(p));
+  const lista = ordenarCatalogo(PRODUTOS.filter(p => p.personalizado === true));
   const alvo = document.getElementById("personalizados-grid");
   alvo.innerHTML = lista.length ? lista.map(cardHTML).join("") : `<div class="vazio">Em breve, novos personalizados por aqui ✦<br>Fale com a Charmant para consultar modelos e encomendas.</div>`;
 }
 function abrirMenu() { document.getElementById("menu").classList.add("on"); }
 function fecharMenu() { document.getElementById("menu").classList.remove("on"); }
 function cardHTML(p) {
+  const esgotado = !produtoDisponivel(p);
   return `
-    <div class="card" data-prod-id="${p.id}"><i class="tp t1"></i><i class="tp t2"></i><div class="paper">
+    <div class="card${esgotado ? " card-esgotado" : ""}" data-prod-id="${p.id}"><i class="tp t1"></i><i class="tp t2"></i><div class="paper">
     <div class="img" onclick="abrirDet(${p.id})">${foto(p)}${precoHTML(p)}</div>
-    <div class="info"><div class="nome" onclick="abrirDet(${p.id})">${p.nome}</div><div class="desc">${descSemFrete(p)}${p.nvar > 1 ? ` · ${p.nvar} variações` : ""}</div>${!produtoDisponivel(p) ? `<span class="esgotado-selo">ESGOTADO</span>` : ""}<button class="ver" onclick="abrirDet(${p.id})">VER DETALHES</button>
-    ${!produtoDisponivel(p) ? `<button class="add" disabled>ESGOTADO</button>` : p.personalizado ? `<button class="add" onclick="abrirDet(${p.id})">${p.solicitarOrcamento ? "SOLICITAR ORÇAMENTO" : "PERSONALIZAR / VER OPÇÕES"}</button>` : p.solicitarOrcamento ? `<button class="add" onclick="perguntar(${p.id})">SOLICITAR ORÇAMENTO</button>` : p.nvar > 1 ? `<button class="add" onclick="abrirDet(${p.id})">ESCOLHER OPÇÕES DE COMPRA</button>` : p.preco == null ? `<button class="add" onclick="perguntar(${p.id})">CONSULTAR PELO WHATSAPP</button>` : `<button class="add" onclick="add(${p.id})">ADICIONAR AO PEDIDO</button>`}${chAdminToolsHTML(p)}</div></div></div>`;
+    <div class="info"><div class="nome" onclick="abrirDet(${p.id})">${p.nome}</div><div class="desc">${descSemFrete(p)}${p.nvar > 1 ? ` · ${p.nvar} variações` : ""}</div>${esgotado ? `<span class="esgotado-selo">${p.nvar > 1 ? "TODAS AS VARIAÇÕES ESGOTADAS" : "ESGOTADO"}</span>` : ""}<button class="ver" onclick="abrirDet(${p.id})">VER DETALHES</button>
+    ${esgotado ? "" : p.personalizado ? `<button class="add" onclick="abrirDet(${p.id})">${p.solicitarOrcamento ? "SOLICITAR ORÇAMENTO" : "PERSONALIZAR / VER OPÇÕES"}</button>` : p.solicitarOrcamento ? `<button class="add" onclick="perguntar(${p.id})">SOLICITAR ORÇAMENTO</button>` : p.nvar > 1 ? `<button class="add" onclick="abrirDet(${p.id})">ESCOLHER OPÇÕES DE COMPRA</button>` : p.preco == null ? `<button class="add" onclick="perguntar(${p.id})">CONSULTAR PELO WHATSAPP</button>` : `<button class="add" onclick="add(${p.id})">ADICIONAR AO PEDIDO</button>`}${chAdminToolsHTML(p)}</div></div></div>`;
 }
 function sobreHTML() {
   const cards = SOBRE.map(s => {
@@ -1450,7 +1532,8 @@ function desenhar() {
   if (paginaPersonalizados) { renderPersonalizados(); return; }
   const L = LINHAS.find(l => l.id === fLinha), T = TIPOS.find(x => x.id === fTipo), C = CORES.find(x => x.id === fCor);
   document.getElementById("cores").innerHTML = [{ id: "todos", nome: "Todas" }].concat(CORES).map(c => `<button class="${fCor === c.id ? "on" : ""}" onclick="irCor('${c.id}')">${c.nome}</button>`).join("");
-  const lista = fPrecoMax != null ? PRODUTOS.filter(p => p.preco != null && Number(p.preco) <= fPrecoMax) : verNovidades ? PRODUTOS.slice(-80).reverse() : fBusca ? PRODUTOS.filter(p => achaBusca(p, fBusca)) : PRODUTOS.filter(p => (fLinha === "todos" || p.linha === fLinha) && (fTipo === "todos" || p.tipo === fTipo) && (fCor === "todos" || p.cor === fCor));
+  const listaBase = fPrecoMax != null ? PRODUTOS.filter(p => p.preco != null && Number(p.preco) <= fPrecoMax) : verNovidades ? PRODUTOS.slice(-80) : fBusca ? PRODUTOS.filter(p => achaBusca(p, fBusca)) : PRODUTOS.filter(p => (fLinha === "todos" || p.linha === fLinha) && (fTipo === "todos" || p.tipo === fTipo) && (fCor === "todos" || p.cor === fCor));
+  const lista = ordenarCatalogo(listaBase);
   const home = fPrecoMax == null && !verNovidades && !fBusca && !L && !T && !C && !verTodas;
   document.getElementById("atalhos-categorias").hidden = !home;
   document.getElementById("categorias-intro").hidden = !home;
@@ -1538,11 +1621,36 @@ function atualizarDicas() {
 }
 function abrir() { d2Vista = true; d2Ativa = false; document.getElementById("modal").classList.add("on"); atualizarDicas(); }
 function fechar() { document.getElementById("modal").classList.remove("on"); atualizarDicas(); }
+function mascararCep(campo) {
+  const n = campo.value.replace(/\D/g, "").slice(0, 8);
+  campo.value = n.length > 5 ? n.slice(0, 5) + "-" + n.slice(5) : n;
+}
+function atualizarCamposEntrega() {
+  const modalidade = document.getElementById("ch-modalidade").value;
+  const destino = document.getElementById("ch-destino").value;
+  const entrega = modalidade === "entrega";
+  document.getElementById("ch-destino-wrap").hidden = !entrega;
+  document.getElementById("ch-endereco-wrap").hidden = !entrega;
+  document.getElementById("ch-cep-wrap").hidden = !entrega || destino !== "fora";
+  document.getElementById("ch-endereco").required = entrega;
+  document.getElementById("ch-cep").required = entrega && destino === "fora";
+  document.getElementById("ch-entrega-ajuda").textContent = !entrega
+    ? "Você combinará a retirada pelo WhatsApp."
+    : destino === "fora"
+      ? "Para entregas em outras cidades do Ceará, informe o endereço completo e o CEP."
+      : "Para Quixadá e região, informe rua, número e bairro. Não precisa informar CEP.";
+}
 function enviar() {
   const lista = itens();
   if (!lista.length) { alert("Adicione ao menos um produto."); return; }
   const nome = document.getElementById("nome").value.trim();
-  const obs = document.getElementById("obs").value.trim();
+  const modalidade = document.getElementById("ch-modalidade").value;
+  const destino = document.getElementById("ch-destino").value;
+  const endereco = document.getElementById("ch-endereco").value.trim();
+  const cep = document.getElementById("ch-cep").value.trim();
+  if (!nome) { alert("Informe seu nome para continuar."); document.getElementById("nome").focus(); return; }
+  if (modalidade === "entrega" && !endereco) { alert("Informe o endereço para a entrega."); document.getElementById("ch-endereco").focus(); return; }
+  if (modalidade === "entrega" && destino === "fora" && !/^\d{5}-?\d{3}$/.test(cep)) { alert("Informe um CEP válido para a entrega fora de Quixadá e região."); document.getElementById("ch-cep").focus(); return; }
   let msg = `Olá! Gostaria de fazer um pedido na ${LOJA.nome}:\n\n`;
   lista.forEach(i => {
     const valor = i.p.personalizado ? (i.p.precoPromo || i.p.precoAprox || i.p.precoOriginal || null) : (i.p.preco == null ? null : Number(i.p.preco));
@@ -1553,8 +1661,15 @@ function enviar() {
   const dsc = desconto();
   if (dsc) msg += `\nSubtotal: ${brl(subtotal())}\nCupom ${cupomAtivo.codigo} (-${cupomAtivo.pct}%): -${brl(dsc)}`;
   msg += `\n*Total: ${brl(total())}*`;
-  if (nome) msg += `\nNome: ${nome}`;
-  if (obs) msg += `\nObs: ${obs}`;
+  msg += `\nNome: ${nome}`;
+  if (modalidade === "retirada") {
+    msg += `\nRecebimento: retirada / combinar retirada pelo WhatsApp`;
+  } else {
+    msg += `\nRecebimento: entrega`;
+    msg += `\nLocalidade: ${destino === "quixada" ? "Quixadá e região" : "Outra cidade do Ceará"}`;
+    msg += `\nEndereço: ${endereco}`;
+    if (destino === "fora") msg += `\nCEP: ${cep}`;
+  }
   window.open(`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
   dicasOff();
 }
