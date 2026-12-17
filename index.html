@@ -524,6 +524,24 @@ body.ch-admin-on #ch-admin-savebar{display:flex}
 .ch-entrega-campos label{display:block;margin:10px 0 3px;font:700 .92rem "Playfair Display",Georgia,serif;color:var(--wine)}
 .ch-entrega-campos select,.ch-entrega-campos input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--gold);border-radius:7px;background:var(--inp);color:var(--ink);font:inherit}
 .ch-entrega-ajuda{margin:9px 0 0;color:var(--mut);font-size:.92rem;line-height:1.3}
+
+/* Promoções individuais — Especial Charmant 2027 */
+.ch-promo-admin{margin:16px 0;padding:13px;border:1px solid #e8c77e;border-radius:10px;background:linear-gradient(145deg,#5a101b,#2b060d)}
+.ch-promo-admin h3{margin:0;color:#ffe5a6;font:700 16px Georgia,serif}
+.ch-promo-admin p{margin:5px 0 10px;color:#f6e8cb;font:13px/1.4 Arial,sans-serif}
+.ch-promo-admin label{margin-top:9px}
+.ch-promo-selo{display:block;margin:0 auto 5px;padding:5px 7px;border:1px solid #fff0b8;border-radius:5px;background:linear-gradient(110deg,#9b172b,#5b0715);color:#fff3ce;text-align:center;font:800 .65rem Georgia,serif;letter-spacing:.045em;text-transform:uppercase;box-shadow:0 3px 9px #0005}
+.card .img{overflow:visible}
+.card .ch-promo-selo{position:absolute;z-index:4;top:8px;left:8px;right:8px;width:max-content;max-width:calc(100% - 16px);margin:0;transform:rotate(-2deg);font-size:.62rem}
+.preco.ch-preco-promo{min-width:80%;padding:5px 10px 6px;background:linear-gradient(110deg,#a3152a,#650b19);border:2px solid #f5dc9c;text-align:center;white-space:normal}
+.ch-preco-antigo{display:block;color:#ffe8d8;text-decoration:line-through;font:600 .76rem "Cormorant Garamond",Georgia,serif;opacity:.88}
+.ch-preco-atual{display:block;color:#fff2c8;font:800 1.15rem "Playfair Display",Georgia,serif;line-height:1.15}
+.ch-preco-detalhe{display:flex;flex-direction:column;gap:2px;margin:7px 0 3px;padding:10px 12px;border:1.5px solid #a3152a;border-radius:9px;background:linear-gradient(110deg,#fff0d2,#f4d9ad);color:#4a0d14}
+.ch-preco-detalhe .ch-preco-antigo{color:#78534a;font-size:1rem}
+.ch-preco-detalhe .ch-preco-atual{color:#9b1025;font-size:1.55rem}
+.ch-preco-detalhe .ch-promo-legenda{font:800 .72rem Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#8d1324}
+.ch-promo-expira{font:600 .78rem Arial,sans-serif;color:#7a2831}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5102740909764926"
      crossorigin="anonymous"></script>
@@ -726,7 +744,14 @@ body.det-aberto{overflow:hidden!important;overscroll-behavior:none}
   <h2 id="ch-admin-title">Editar produto</h2>
   <label for="ch-edit-name">Nome</label><input id="ch-edit-name">
   <label for="ch-edit-desc">Descrição</label><textarea id="ch-edit-desc"></textarea>
-  <label for="ch-edit-price">Preço (R$) — vazio para consultar</label><input id="ch-edit-price" inputmode="decimal">
+  <label for="ch-edit-price">Preço normal (R$) — vazio para consultar</label><input id="ch-edit-price" inputmode="decimal">
+  <div class="ch-promo-admin">
+   <h3>✦ Promoção deste produto</h3>
+   <p>Preencha o preço promocional para ativar o destaque na loja. Deixe vazio para remover a promoção.</p>
+   <label for="ch-edit-promo-price">Preço promocional (R$)</label><input id="ch-edit-promo-price" inputmode="decimal" placeholder="Ex.: 19,90">
+   <label for="ch-edit-promo-label">Nome do destaque</label><input id="ch-edit-promo-label" placeholder="Especial Charmant 2027 ✨">
+   <label for="ch-edit-promo-end">Último dia da promoção (opcional)</label><input id="ch-edit-promo-end" type="date">
+  </div>
   <label for="ch-edit-stock">Disponibilidade</label><select id="ch-edit-stock"><option value="yes">Disponível</option><option value="no">Esgotado</option></select>
   <label for="ch-edit-varnames">Nomes das variações (uma por linha)</label><textarea id="ch-edit-varnames" placeholder="Uma opção por linha"></textarea>
   <label for="ch-edit-varstock">Variações esgotadas (números separados por vírgula)</label><input id="ch-edit-varstock" placeholder="Ex.: 2, 4">
@@ -1695,7 +1720,7 @@ function enviar() {
   if (modalidade === "entrega" && destino === "fora" && !/^\d{5}-?\d{3}$/.test(cep)) { alert("Informe um CEP válido para a entrega fora de Quixadá e região."); document.getElementById("ch-cep").focus(); return; }
   let msg = `Olá! Gostaria de fazer um pedido na ${LOJA.nome}:\n\n`;
   lista.forEach(i => {
-    const valor = i.p.personalizado ? (i.p.precoPromo || i.p.precoAprox || i.p.precoOriginal || null) : (i.p.preco == null ? null : Number(i.p.preco));
+    const valor = i.p.personalizado ? (i.p.precoPromo || i.p.precoAprox || i.p.precoOriginal || null) : (i.p.preco == null ? null : chPrecoVenda(i.p));
     const varLabel=i.v && i.p.varNomes && i.p.varNomes[i.v-1] ? i.p.varNomes[i.v-1] : (i.v ? "variação "+i.v : "");
     msg += `• ${i.q}x ${i.p.nome} (Cód. ${i.p.id}${varLabel ? ", "+varLabel : ""}) — ${valor == null ? "a confirmar" : brl(valor * i.q)}${fotoLink(i.p, i.v)}\n`;
     if(Array.isArray(i.p.conjuntoIds)) msg += `  Inclui: ${chConjuntoComponentes(i.p).map(x=>x.nome).join(", ")}\n`;
@@ -1831,6 +1856,9 @@ function chAdminEdit(id){
  document.getElementById("ch-edit-name").value=p.nome||"";
  document.getElementById("ch-edit-desc").value=p.desc||"";
  document.getElementById("ch-edit-price").value=p.preco==null?"":String(p.preco).replace(".",",");
+ document.getElementById("ch-edit-promo-price").value=p.promoPreco==null?"":String(p.promoPreco).replace(".",",");
+ document.getElementById("ch-edit-promo-label").value=p.promoNome||"Especial Charmant 2027 ✨";
+ document.getElementById("ch-edit-promo-end").value=p.promoAte||"";
  document.getElementById("ch-edit-stock").value=p.disponivel===false?"no":"yes";
  document.getElementById("ch-admin-edit-status").textContent="Código "+id;
  document.getElementById("ch-admin-panel").hidden=false;
@@ -1860,6 +1888,16 @@ function chAdminSaveProduct(){
  try{
   p.nome=name;p.desc=document.getElementById("ch-edit-desc").value.trim()||name;
   p.preco=chAdminPrice(document.getElementById("ch-edit-price").value);
+  const promoRaw=document.getElementById("ch-edit-promo-price").value;
+  if(promoRaw.trim()){
+   const promo=chAdminPrice(promoRaw);
+   if(promo==null)throw new Error("Informe um preço promocional válido.");
+   if(p.preco==null)throw new Error("Defina também o preço normal antes de ativar a promoção.");
+   if(promo>=Number(p.preco))throw new Error("O preço promocional precisa ser menor que o preço normal.");
+   p.promoPreco=promo;
+   p.promoNome=document.getElementById("ch-edit-promo-label").value.trim()||"Especial Charmant 2027 ✨";
+   p.promoAte=document.getElementById("ch-edit-promo-end").value||"";
+  }else{delete p.promoPreco;delete p.promoNome;delete p.promoAte;}
   if(document.getElementById("ch-edit-stock").value==="no")p.disponivel=false;else delete p.disponivel;
   const nomes=document.getElementById("ch-edit-varnames").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
   const esgotadas=document.getElementById("ch-edit-varstock").value.split(",").map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>0);
@@ -1917,6 +1955,39 @@ async function chAdminPublish(){
  if(!put.ok)throw new Error(chAdminErr(put.status));
  const result=await put.json();chAdminSha=result.content.sha;chAdminOriginalHTML=updated;
 }
+
+// Promoções individuais por produto — preço aplicado também ao carrinho e pedido.
+function chPromoAtiva(p){
+ if(!p||p.promoPreco==null||!Number.isFinite(Number(p.promoPreco))||Number(p.promoPreco)>=Number(p.preco))return false;
+ if(p.promoAte){const hoje=new Date();hoje.setHours(0,0,0,0);const fim=new Date(p.promoAte+"T23:59:59");if(Number.isNaN(fim.getTime())||hoje>fim)return false;}
+ return true;
+}
+function chPrecoVenda(p){return chPromoAtiva(p)?Number(p.promoPreco):Number(p&&p.preco||0);}
+function chPromoSelo(p){return chPromoAtiva(p)?`<span class="ch-promo-selo">✦ ${String(p.promoNome||"Especial Charmant 2027 ✨").replace(/[<>&"]/g,"")}</span>`:"";}
+function chPromoPrecoCard(p){
+ if(!chPromoAtiva(p))return precoHTML(p);
+ return `<div class="preco ch-preco-promo"><span class="ch-preco-antigo">${brl(p.preco)}</span><span class="ch-preco-atual">${brl(p.promoPreco)}</span></div>`;
+}
+const chCardHTMLSemPromo=cardHTML;
+cardHTML=function(p){
+ let html=chCardHTMLSemPromo(p);
+ if(!chPromoAtiva(p))return html;
+ html=html.replace(/<div class="img"([^>]*)>/,'<div class="img"$1>'+chPromoSelo(p));
+ html=html.replace(/<div class="preco"[^>]*>[\s\S]*?<\/div>/,chPromoPrecoCard(p));
+ return html;
+};
+const chDesenharDetSemPromo=desenharDet;
+desenharDet=function(){
+ chDesenharDetSemPromo();
+ const p=PRODUTOS.find(x=>Number(x.id)===Number(detId)),target=document.getElementById("detc");
+ if(!p||!target||!chPromoAtiva(p))return;
+ const price=target.querySelector(".dpreco");
+ if(price)price.innerHTML=`<div class="ch-preco-detalhe"><span class="ch-promo-legenda">✦ ${String(p.promoNome||"Especial Charmant 2027 ✨").replace(/[<>&"]/g,"")}</span><span class="ch-preco-antigo">${brl(p.preco)}</span><span class="ch-preco-atual">${brl(p.promoPreco)}</span>${p.promoAte?`<span class="ch-promo-expira">Oferta até ${new Date(p.promoAte+"T00:00:00").toLocaleDateString("pt-BR")}</span>`:""}</div>`;
+ const image=target.querySelector(".dfoto");if(image&&!image.querySelector(".ch-promo-selo"))image.insertAdjacentHTML("afterbegin",chPromoSelo(p));
+};
+const chSubtotalSemPromo=subtotal;
+subtotal=function(){return Math.round(itens().reduce((sum,i)=>sum+i.q*chPrecoVenda(i.p),0)*100)/100;};
+
 </script>
 
 <script id="charmant-conjuntos-variacoes-runtime">
