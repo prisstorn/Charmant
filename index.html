@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Charmant</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap"></noscript>
 <style>
 :root{--bg:#3a0610;--bg2:#24040a;--wine:#6c1a1a;--gold:#d9ad5f;--gold2:#f5dc9c;--paper:#f4e4c4;--ink:#4a0d14;--mut:#8a5a48;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a0610;--bg2:#24040a;--wine:#6c1a1a;--gold:#d9ad5f;--gold2:#f5dc9c;--paper:#f4e4c4;--ink:#4a0d14;--mut:#8a5a48}}
@@ -214,6 +214,11 @@ html:root[data-tema="prata"]{--bg:#5a3a9a;--bg2:#2f1b5c;--wine:#5b3a9a;--gold:#d
 @keyframes dpulso{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,.95)}50%{box-shadow:0 0 0 11px rgba(255,214,90,0)}}
 @media (prefers-reduced-motion:reduce){.dica,.dica-alvo{animation:none!important}}
 
+/* Desempenho: imagens previsíveis e sem saltos durante o carregamento */
+img{max-width:100%;height:auto}
+.catfoto{contain:paint}
+.catatalho .catfoto img{display:block;aspect-ratio:1/1}
+@media(prefers-reduced-data:reduce){.catatalho{box-shadow:0 2px 6px rgba(0,0,0,.22)}}
 /* Atalhos de categorias: destaques fáceis de identificar e tocar */
 .atalhos-categorias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 16px 10px;max-width:720px;margin:0 auto}
 .catatalho{min-width:0;min-height:132px;padding:10px 6px 9px;border:2px solid var(--gold);border-radius:16px;background:linear-gradient(150deg,rgba(255,239,202,.19),rgba(30,2,8,.5));color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.07);font-family:"Playfair Display",Georgia,serif;font-size:.91rem;font-weight:700;line-height:1.15;text-align:center;cursor:pointer}
@@ -1167,7 +1172,7 @@ function chImgSet(url, small, large) {
 }
 function foto(p) {
   const s = FOTOS[p.foto];
-  return s ? `<img src="${chImgWidth(s, 480)}" srcset="${chImgSet(s, 360, 900)}" sizes="(max-width: 699px) 46vw, (max-width: 1100px) 30vw, 280px" alt="${String(p.nome || "Peça Charmant").replace(/\"/g, "&quot;")}" loading="lazy" decoding="async">` : "";
+  return s ? `<img src="${chImgWidth(s, 360)}" srcset="${chImgSet(s, 240, 480)}" sizes="(max-width: 699px) 42vw, (max-width: 1100px) 28vw, 240px" alt="${String(p.nome || "Peça Charmant").replace(/\"/g, "&quot;")}" loading="lazy" decoding="async">` : "";
 }
 
 const TIPOS_COMPLEMENTARES = {
@@ -1274,9 +1279,14 @@ function embaralhar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 function secao(titulo, lista, extra, cls) { const ordenada = ordenarCatalogo(lista); return ordenada.length ? `<section class="hsec${cls ? " " + cls : ""}"><div class="hh"><h3>${titulo}</h3>${extra || ""}</div><div class="hrow">${ordenada.map(cardHTML).join("")}</div></section>` : ""; }
 const ILUSTRACOES_CATEGORIAS = {
   brincos: 'charmant-assets/categoria-brincos.webp',
-  aneis: 'charmant-assets/categoria-aneis.webp',
+  pulseiras: 'charmant-assets/categoria-pulseiras.webp',
+  braceletes: 'charmant-assets/categoria-braceletes.webp',
+  conjuntos: 'charmant-assets/categoria-conjuntos.webp',
   colares: 'charmant-assets/categoria-colares.webp',
-  pulseiras: 'charmant-assets/categoria-pulseiras.webp'
+  aneis: 'charmant-assets/categoria-aneis.webp',
+  aliancas: 'charmant-assets/categoria-aliancas.webp',
+  relogios: 'charmant-assets/categoria-relogios.webp',
+  piercings: 'charmant-assets/categoria-piercings.webp'
 };
 let THUMBS_CATEGORIAS = null;
 function categoriasHTML() {
@@ -1287,10 +1297,11 @@ function categoriasHTML() {
       return { tipo, produto: escolhido };
     }).filter(x => x.produto);
   }
-  return THUMBS_CATEGORIAS.map(({tipo, produto}) => {
+  return THUMBS_CATEGORIAS.map(({tipo, produto}, indice) => {
     const ilustracao = ILUSTRACOES_CATEGORIAS[tipo.id];
+    // As três primeiras ilustrações aparecem prioritariamente; as demais carregam ao rolar.
     const imagem = ilustracao
-      ? `<img src="${ilustracao}" alt="Ilustração de ${tipo.nome}" width="420" height="420" loading="lazy" decoding="async">`
+      ? `<img src="${ilustracao}" alt="Ilustração de ${tipo.nome}" width="400" height="400" loading="${indice < 3 ? 'eager' : 'lazy'}" decoding="async"${indice < 3 ? ' fetchpriority="high"' : ''}>`
       : foto(produto);
     return `<button type="button" class="catatalho" onclick="ir('todos','${tipo.id}')" aria-label="Toque para ver produtos da categoria ${tipo.nome}"><span class="catfoto">${imagem}</span><span>${tipo.nome}</span><span class="catinstrucao">Toque para ver</span></button>`;
   }).join("");
@@ -1299,7 +1310,7 @@ function cardsHTML() {
   const l = CARDS.filter(c => FOTOS[c.img]);
   if (!l.length) return "";
   return `<div class="ban"><div class="bsl" id="bsl">${l.map(c => {
-    const im = `<img src="${chImgWidth(FOTOS[c.img], 600)}" loading="lazy" decoding="async" alt="${String(c.titulo || "").replace(/"/g, "&quot;")}">`, k = c.link || "";
+    const im = `<img src="${chImgWidth(FOTOS[c.img], 520)}" loading="lazy" decoding="async" alt="${String(c.titulo || "").replace(/"/g, "&quot;")}">`, k = c.link || "";
     if (/^https:\/\//.test(k)) return `<a class="kcard" href="${k}" target="_blank" rel="noopener">${im}</a>`;
     const m = k.match(/^(linha|produto):(\w+)$/), on = m ? (m[1] === "linha" ? `ir('${m[2]}','todos')` : `abrirDet(${Number(m[2])})`) : "";
     return `<div class="kcard"${on ? ` role="button" tabindex="0" onclick="${on}"` : ""}>${im}</div>`;
@@ -1522,7 +1533,7 @@ function fecharDet() {
 function trocarFoto(i) { detFoto = i; desenharDet(); }
 function zoom() {
   const z = document.getElementById("zoom");
-  z.querySelector("img").src = FOTOS[galeria(PRODUTOS.find(x => x.id === detId))[detFoto]];
+  z.querySelector("img").src = chImgWidth(FOTOS[galeria(PRODUTOS.find(x => x.id === detId))[detFoto]], 900);
   z.classList.add("on");
 }
 function fecharZoom() { document.getElementById("zoom").classList.remove("on"); }
@@ -1541,7 +1552,7 @@ function desenharDet() {
   const statusProduto = !produtoDisponivel(p) ? `<div class="esgotado-selo">ESGOTADO</div>` : todasVariacoesEsgotadas ? `<div class="esgotado-selo">TODAS AS VARIAÇÕES ESGOTADAS</div>` : "";
   const wa = `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent("Olá! Tenho uma dúvida sobre: " + p.nome + " (Cód. " + p.id + (vr && detVar ? ", variação " + detVar : "") + ")" + fotoLink(p))}`;
   document.getElementById("detc").innerHTML = `
-    <div class="dfoto"><img src="${FOTOS[g[detFoto]]}" alt="${p.nome}" onclick="zoom()" loading="eager" fetchpriority="high" decoding="async"><span class="dz">toque para ampliar</span></div>${mini}
+    <div class="dfoto"><img src="${chImgWidth(FOTOS[g[detFoto]], 720)}" alt="${p.nome}" onclick="zoom()" loading="eager" fetchpriority="high" decoding="async"><span class="dz">toque para ampliar</span></div>${mini}
     ${complementosHTML(p, "Complete seu look")}
     <div class="dtags"><span>${C ? C.nome : ""}</span><span>${L ? L.nome : ""}</span><span>${T ? T.nome : ""}</span></div>
     <h2>${p.nome}</h2>
